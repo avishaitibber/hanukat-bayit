@@ -106,13 +106,16 @@ const knock=()=>{const o=$('scene').classList.toggle('open');$('msg').textConten
 $('door').addEventListener('click',knock);
 $('door').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();knock()}});
 let link='';
-document.querySelectorAll('main a').forEach(a=>a.addEventListener('click',()=>{link=a.href;$('url').hidden=true;$('fbt').textContent=`לא נפתח? העתיקו את הקישור (${a.textContent}) והדביקו אותו בדפדפן.`;$('fb').hidden=false}));
+document.querySelectorAll('main a').forEach(a=>a.addEventListener('click',()=>{link=a.dataset.web||a.href;$('url').hidden=true;$('fbt').textContent=`לא נפתח? העתיקו את הקישור (${a.textContent}) והדביקו אותו בדפדפן.`;$('fb').hidden=false}));
 $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(link);$('fbt').textContent='הקישור הועתק. הדביקו אותו בדפדפן.'}catch{const u=$('url');u.value=link;u.hidden=false;u.select();$('fbt').textContent='סמנו את הקישור והעתיקו אותו.'}});
 }</script><script>{
 // Open the native app for this phone; other devices keep the regular web links.
 const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
 const q=t=>document.querySelector('main a[href*="'+t+'"]'),g=q('calendar.google'),i=q('.ics'),o=q('outlook'),w=q('waze.com');
-const app=(a,p)=>{const u=a.href;a.href='intent://'+u.slice(8)+'#Intent;scheme=https;package='+p+';S.browser_fallback_url='+encodeURIComponent(u)+';end'};
-if(ios||android){o.remove();w.classList.add('wide');(ios?g:i).remove();(ios?i:g).textContent='הוספה ליומן'}
-if(android){app(g,'com.google.android.calendar');app(w,'com.waze')}
+const app=(a,scheme,path,pkg)=>{const web=a.href;a.dataset.web=web;
+a.href=ios?scheme+'://'+path:'intent://'+path+'#Intent;scheme='+scheme+';'+(pkg?'package='+pkg+';':'')+'S.browser_fallback_url='+encodeURIComponent(web)+';end'};
+if(ios||android){o.remove();w.classList.add('wide');(ios?g:i).remove();(ios?i:g).textContent='הוספה ליומן';
+app(w,'waze',new URL(w.href).search+'','com.waze');
+document.querySelectorAll('main a[href*="wa.me"]').forEach(a=>app(a,'whatsapp','send'+new URL(a.href).search))}
+if(android)app(g,'https','calendar.google.com/calendar/event'+new URL(g.href).search,'com.google.android.calendar');
 }</script></body></html>
